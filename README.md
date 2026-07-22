@@ -5,6 +5,8 @@ rate limiting, БД для заявок/метрик и файловое лог�
 
 ## 1. Как запустить проект
 
+### Запуск локально
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Windows; source .venv/bin/activate — Linux/Mac
@@ -23,14 +25,13 @@ uvicorn app.main:app --reload
 |---|---|---|
 | OpenAI | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | ключ, эндпоинт (по умолчанию — OpenRouter), модель для анализа обращений |
 | SMTP | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_USE_TLS` | отправка писем |
-| Email | `OWNER_EMAIL`, `FROM_EMAIL` | куда падают уведомления, от чьего имени уходят (с Gmail `FROM_EMAIL` должен совпадать с `SMTP_USER` — иначе Google молча его переопределяет) |
+| Email | `OWNER_EMAIL`, `FROM_EMAIL` | куда падают уведомления, от чьего имени уходят |
 | БД | `DATABASE_URL` | по умолчанию SQLite (`sqlite:///./data/app.db`), на проде — Postgres |
 | CORS | `CORS_ORIGINS` | allowlist доменов через запятую |
 | Rate limit | `RATE_LIMIT` | напр. `5/10minutes` |
 | Прочее | `LOG_LEVEL`, `ENVIRONMENT` | уровень логов, окружение |
 
-Все поля описаны с примерами в [.env.example](.env.example). Без `.env` сервис не падает — просто
-AI/email/БД уходят в состояния fallback (см. разделы 5, 7).
+Все поля описаны с примерами в [.env.example](.env.example).
 
 ### Тесты
 
@@ -55,8 +56,6 @@ web: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 4
 3. Задать переменные окружения из `.env.example` в панели хостинга: `OPENAI_API_KEY`, `OPENAI_BASE_URL`,
    `OPENAI_MODEL`, `SMTP_*`, `OWNER_EMAIL`, `FROM_EMAIL`, `CORS_ORIGINS` (реальный домен фронтенда) и
    **`DATABASE_URL` = connection string от Neon** (вместо локального `sqlite:///./data/app.db`).
-   `.env`-файл в репозиторий не попадает (см. `.gitignore`) — платформа сама подставит переменные в
-   `os.environ`, `pydantic-settings` подхватит их автоматически, код менять не нужно.
 4. Указать команду запуска = содержимое `Procfile` (Railway делает это само; в Render — Start Command).
 
 **Почему обязательно внешняя БД, а не локальный SQLite-файл:** `data/` пишется на диск процесса,
