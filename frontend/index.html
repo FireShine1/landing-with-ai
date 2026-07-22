@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Иван Разработчик — Backend Developer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav">
+      <span class="logo">&lt;dev/&gt;</span>
+      <a href="#contact" class="nav-cta">Связаться</a>
+    </nav>
+    <div class="hero-content">
+      <h1>Привет, я backend-разработчик</h1>
+      <p class="subtitle">Проектирую и создаю надёжные API, интеграции и сервисы на Python.</p>
+      <a href="#contact" class="btn-primary">Обсудить проект</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="skills" id="skills">
+      <h2>Стек</h2>
+      <div class="skills-grid">
+        <div class="skill-card">FastAPI / Django</div>
+        <div class="skill-card">PostgreSQL / Redis</div>
+        <div class="skill-card">Docker / CI-CD</div>
+        <div class="skill-card">OpenAI / AI-интеграции</div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Связаться со мной</h2>
+      <p class="contact-subtitle">Заполните форму — я отвечу в ближайшее время, вы также получите письмо-подтверждение.</p>
+
+      <form id="contact-form" novalidate>
+        <div class="form-row">
+          <label for="name">Имя</label>
+          <input type="text" id="name" name="name" required minlength="2" maxlength="100" placeholder="Ваше имя">
+        </div>
+        <div class="form-row">
+          <label for="phone">Телефон</label>
+          <input type="tel" id="phone" name="phone" required placeholder="+7 900 000-00-00">
+        </div>
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-row">
+          <label for="comment">Сообщение</label>
+          <textarea id="comment" name="comment" required minlength="5" maxlength="2000" rows="5" placeholder="Расскажите о вашей задаче..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" id="submit-btn">
+          <span class="spinner" id="submit-spinner" hidden></span>
+          <span id="submit-btn-text">Отправить</span>
+        </button>
+      </form>
+
+      <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Developer Landing. Тестовое задание.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

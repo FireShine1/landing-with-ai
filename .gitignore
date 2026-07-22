@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/logs/*.log
+data/*.db
+data/ratelimit.json
+.pytest_cache/
+*.egg-info/
