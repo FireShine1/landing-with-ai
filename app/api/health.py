@@ -11,5 +11,5 @@ async def health_check() -> dict:
         "status": "ok",
         "environment": settings.environment,
         "openai_configured": bool(settings.openai_api_key),
-        "smtp_configured": bool(settings.smtp_host and settings.owner_email),
+        "email_configured": bool(settings.resend_api_key and settings.owner_email),
     }

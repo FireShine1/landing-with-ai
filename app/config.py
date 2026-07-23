@@ -15,13 +15,8 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     openai_base_url: str = ""
 
-    # SMTP
-    smtp_host: str = ""
-    smtp_port: int = 587
-    smtp_user: str = ""
-    smtp_password: str = ""
-    smtp_use_tls: bool = True
-
+    # Email (Resend HTTP API — raw SMTP is blocked on free-tier PaaS like Railway/Render)
+    resend_api_key: str = ""
     owner_email: str = ""
     from_email: str = ""
 

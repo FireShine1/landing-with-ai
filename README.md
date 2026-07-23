@@ -24,8 +24,7 @@ uvicorn app.main:app --reload
 | Группа | Переменные | Назначение |
 |---|---|---|
 | OpenAI | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | ключ, эндпоинт (по умолчанию — OpenRouter), модель для анализа обращений |
-| SMTP | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_USE_TLS` | отправка писем |
-| Email | `OWNER_EMAIL`, `FROM_EMAIL` | куда падают уведомления, от чьего имени уходят |
+| Email | `RESEND_API_KEY`, `OWNER_EMAIL`, `FROM_EMAIL` | отправка писем через Resend HTTP API (не SMTP — см. ниже, почему), куда падают уведомления, от чьего имени уходят |
 | БД | `DATABASE_URL` | по умолчанию SQLite (`sqlite:///./data/app.db`), на проде — Postgres |
 | CORS | `CORS_ORIGINS` | allowlist доменов через запятую |
 | Rate limit | `RATE_LIMIT` | напр. `5/10minutes` |
@@ -54,9 +53,15 @@ web: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 4
    от встроенного Render Postgres, который на free-плане удаляется через 30 дней) и скопировать
    connection string.
 3. Задать переменные окружения из `.env.example` в панели хостинга: `OPENAI_API_KEY`, `OPENAI_BASE_URL`,
-   `OPENAI_MODEL`, `SMTP_*`, `OWNER_EMAIL`, `FROM_EMAIL`, `CORS_ORIGINS` (реальный домен фронтенда) и
+   `OPENAI_MODEL`, `RESEND_API_KEY`, `OWNER_EMAIL`, `FROM_EMAIL`, `CORS_ORIGINS` (реальный домен фронтенда) и
    **`DATABASE_URL` = connection string от Neon** (вместо локального `sqlite:///./data/app.db`).
 4. Указать команду запуска = содержимое `Procfile` (Railway делает это само; в Render — Start Command).
+
+**Почему email через Resend HTTP API, а не SMTP:** и Railway, и Render блокируют исходящие
+соединения на SMTP-порты (25/465/587) на бесплатных тарифах — это защита от спам-абьюза, а не баг
+конфигурации. Ни увеличение таймаутов, ни смена хостинга в рамках free-тира это не обходят —
+единственный рабочий вариант с бесплатного PaaS — отправка через HTTPS API транзакционного сервиса
+(Resend/SendGrid/Mailgun).
 
 **Почему обязательно внешняя БД, а не локальный SQLite-файл:** `data/` пишется на диск процесса,
 а на бесплатных тарифах PaaS файловая система эфемерна — любые файлы (включая SQLite и `app.log`)
@@ -71,7 +76,7 @@ web: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 4
 - Python 3.12, **FastAPI** + Uvicorn (ASGI)
 - Pydantic v2 / pydantic-settings — валидация запросов и конфиг из `.env`
 - SQLAlchemy — ORM, SQLite (dev) / PostgreSQL (prod)
-- aiosmtplib — асинхронная отправка почты
+- httpx — отправка почты через Resend HTTP API (raw SMTP заблокирован на бесплатных PaaS)
 - slowapi — rate limiting
 - pytest + httpx — тесты
 
@@ -137,7 +142,7 @@ SQLite/Postgres через один и тот же SQLAlchemy-код — пер�
 | Метод | Путь | Описание | Успех | Ошибки |
 |---|---|---|---|---|
 | POST | `/api/contact` | Приём заявки: валидация, AI-анализ, письма, запись в БД | `201` | `422` валидация, `429` rate limit, `502` не отправилась почта |
-| GET | `/api/health` | Статус сервиса + доступность OpenAI/SMTP | `200` | — |
+| GET | `/api/health` | Статус сервиса + доступность OpenAI/Resend | `200` | — |
 | GET | `/api/metrics` | Агрегированная статистика обращений | `200` | — |
 
 **Пример запроса:**
@@ -179,7 +184,7 @@ curl -X POST http://localhost:8000/api/contact \
 **Безопасность:**
 - HTML в письмах экранируется (`html.escape`) — исключает инъекцию через поля формы.
 - CORS настроен через явный allowlist origin (`CORS_ORIGINS`), а не `*`.
-- Секреты (SMTP-пароль, OpenAI-ключ) — только в `.env`, не в коде и не в репозитории.
+- Секреты (Resend-ключ, OpenAI-ключ) — только в `.env`, не в коде и не в репозитории.
 
 ## 5. AI-интеграция
 
@@ -210,6 +215,11 @@ No explanations, no markdown, JSON only.
 `TimeoutError`), возвращается нейтральный дефолт (`sentiment=unknown`, `category=uncategorized`,
 `priority=medium`, `ai_available=false`). Обращение всё равно обрабатывается, письма уходят — AI
 никогда не блокирует основной сценарий.
+
+Клиент создан с `max_retries=0` — у бесплатных (`:free`) моделей OpenRouter общая перегруженная
+очередь на всех пользователей, и при 429 SDK по умолчанию сам ждёт `Retry-After` (может быть десятки
+секунд) перед повтором. Без `max_retries=0` это блокирует весь запрос формы на 30–90+ секунд вместо
+быстрого перехода на fallback.
 
 ## 6. Что сделано с помощью AI
 

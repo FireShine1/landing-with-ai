@@ -8,7 +8,14 @@ from app.schemas.contact import AIAnalysis
 
 logger = logging.getLogger(__name__)
 
-_client: AsyncOpenAI | None = AsyncOpenAI(base_url=settings.openai_base_url, api_key=settings.openai_api_key) if settings.openai_api_key else None
+# max_retries=0: the SDK's default retry sleeps for the provider's Retry-After header on 429,
+# which for congested free-tier models can be tens of seconds — better to fail fast into the
+# fallback below than block the whole contact-form request that long.
+_client: AsyncOpenAI | None = (
+    AsyncOpenAI(base_url=settings.openai_base_url, api_key=settings.openai_api_key, max_retries=0)
+    if settings.openai_api_key
+    else None
+)
 
 SYSTEM_PROMPT = (
     "You classify contact-form messages sent to a software developer's personal website. "
